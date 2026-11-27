@@ -10,6 +10,7 @@ import {
 import { SIGNUP_TABS, matchKey, readSignupDetails, readSignupNames } from "../lib/sheets";
 import StatsCounter from "./components/StatsCounter";
 import LogoMarquee from "./components/LogoMarquee";
+import HeaderNav from "./components/HeaderNav";
 import MeetupPartners from "./components/MeetupPartners";
 
 // 페이지를 60초마다 다시 만들어 '함께하는 기업·기관' 명단을 시트와 맞춘다
@@ -91,17 +92,7 @@ export default async function Home() {
         <div className="inner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tap-logo.png" alt="TAP Angel Partners" className="header-logo" />
-          <nav className="header-nav">
-            <a href="#about">행사 소개</a>
-            <a href="#stats">신청 현황</a>
-            <a href="#keynote">키노트</a>
-            <a href="#meetup">1:1 밋업</a>
-            <a href="#partners">참여 기업·기관</a>
-            <a href="#program">프로그램</a>
-            <a className="nav-cta" href={EVENT.applyUrl} target="_blank" rel="noreferrer">
-              참가 신청
-            </a>
-          </nav>
+          <HeaderNav applyUrl={EVENT.applyUrl} />
         </div>
       </header>
 
