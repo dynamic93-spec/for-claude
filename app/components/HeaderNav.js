@@ -18,6 +18,8 @@ const IDS = [...LINKS.map((l) => l.id), ...EXTRA];
 
 export default function HeaderNav({ applyUrl }) {
   const [active, setActive] = useState("");
+  // 모바일 메뉴(☰) 열림 여부
+  const [open, setOpen] = useState(false);
   // 탭 클릭으로 부드럽게 이동하는 동안에는 중간 섹션으로 표시가 튀지 않게 고정
   const lockUntil = useRef(0);
   // 탭으로 이동한 섹션 (짧은 섹션이라도 도착 직후엔 그 탭을 유지)
@@ -80,10 +82,41 @@ export default function HeaderNav({ applyUrl }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onDown = (e) => {
+      if (!e.target.closest?.(".site-header")) setOpen(false);
+    };
+    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
+
+  // 로고: 첫 화면으로 (주소의 #해시도 제거)
+  const goTop = (e) => {
+    e.preventDefault();
+    setOpen(false);
+    clicked.current = "";
+    setActive("");
+    lockUntil.current = Date.now() + 900;
+    if (window.location.hash) {
+      window.history.pushState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const go = (e, id) => {
     const el = document.getElementById(id);
     if (!el) return;
     e.preventDefault();
+    setOpen(false);
     setActive(id);
     clicked.current = id;
     lockUntil.current = Date.now() + 900;
@@ -91,22 +124,63 @@ export default function HeaderNav({ applyUrl }) {
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  return (
-    <nav className="header-nav">
-      {LINKS.map((l) => (
-        <a
-          key={l.id}
-          href={`#${l.id}`}
-          className={active === l.id ? "is-active" : undefined}
-          aria-current={active === l.id ? "location" : undefined}
-          onClick={(e) => go(e, l.id)}
-        >
-          {l.label}
-        </a>
-      ))}
-      <a className="nav-cta" href={applyUrl} target="_blank" rel="noreferrer">
-        참가 신청
+  const links = (
+    LINKS.map((l) => (
+      <a
+        key={l.id}
+        href={`#${l.id}`}
+        className={active === l.id ? "is-active" : undefined}
+        aria-current={active === l.id ? "location" : undefined}
+        onClick={(e) => go(e, l.id)}
+      >
+        {l.label}
       </a>
-    </nav>
+    ))
+  );
+
+  return (
+    <>
+      <a href="/" className="header-home" onClick={goTop} aria-label="2026 CORI 첫 화면으로">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tap-logo.png" alt="TAP Angel Partners" className="header-logo" />
+      </a>
+      <nav className="header-nav" aria-label="주요 메뉴">
+        {links}
+        <a className="nav-cta" href={applyUrl} target="_blank" rel="noreferrer">
+          참가 신청
+        </a>
+        <button
+          type="button"
+          className={`nav-toggle${open ? " is-open" : ""}`}
+          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </nav>
+      <nav
+        id="mobile-menu"
+        className={`mobile-menu${open ? " is-open" : ""}`}
+        aria-label="모바일 메뉴"
+        aria-hidden={!open}
+      >
+        {LINKS.map((l) => (
+          <a
+            key={l.id}
+            href={`#${l.id}`}
+            tabIndex={open ? 0 : -1}
+            className={active === l.id ? "is-active" : undefined}
+            aria-current={active === l.id ? "location" : undefined}
+            onClick={(e) => go(e, l.id)}
+          >
+            {l.label}
+          </a>
+        ))}
+      </nav>
+    </>
   );
 }

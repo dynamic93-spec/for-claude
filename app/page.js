@@ -90,8 +90,6 @@ export default async function Home() {
     <>
       <header className="site-header">
         <div className="inner">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/tap-logo.png" alt="TAP Angel Partners" className="header-logo" />
           <HeaderNav applyUrl={EVENT.applyUrl} />
         </div>
       </header>
